@@ -43,20 +43,13 @@ h1 {
 
 h2 {
     font-size: 22px;
-    font-weight: bold; 
+    font-weight: bold;
     color: #345b78;
 }
 
 p {
     font-size: 17px;
     line-height: 1.5;
-}
-
-label {
-    display: block;
-    font-size: 18px;
-    font-weight: bold;
-    margin: 20px 0 8px;
 }
 
 input, textarea {
@@ -83,56 +76,143 @@ button {
     border: none;
     border-radius: 7px;
     font-size: 19px;
+    cursor: pointer;
+}
+
+button:disabled {
     cursor: not-allowed;
     opacity: 0.7;
 }
 
-.note {
-    font-size: 15px;
-    color: #666;
+#message {
+    font-size: 16px;
+    text-align: center;
     margin-top: 20px;
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
+
 <header>
     <img src="logo.png" class="logo"
          alt="Λογότυπο Λέσχης">
+
     <h1>Τρικαλινή Λέσχη Προβληματισμού</h1>
     <h2>Υποβολή ερώτησης</h2>
 </header>
 
-<!-- 
-<p>Καλώς ήρθατε!</p>
-<p>Μπορείτε να υποβάλετε την ερώτησή σας προς τον ομιλητή.</p>
--->
+<form id="questionForm">
 
-<form>
-<!--    <label for="question">Η ερώτησή σας </label>  -->
     <textarea id="question"
         placeholder="Γράψτε εδώ την ερώτησή σας..."
         required></textarea>
- <!--     <label for="name">Ονοματεπώνυμο (προαιρετικό)</label>  -->
+
     <br><br>
+
     <input type="text" id="name"
-        placeholder="Ονοματεπώνυμο (προαιρετικό)">  <!-- "Το όνομά σας" -->
-  <!--    <label for="job">Επάγγελμα (προαιρετικό)</label>  -->
-      <br>  <br>
+        placeholder="Ονοματεπώνυμο (προαιρετικό)">
+
+    <br><br>
+
     <input type="text" id="job"
-        placeholder="Επάγγελμα (προαιρετικό)"> <!-- "Το επάγγελμά σας" -->
-    <button type="button" disabled>
-        Η υποβολή θα ενεργοποιηθεί σύντομα
+        placeholder="Επάγγελμα (προαιρετικό)">
+
+    <button type="submit" id="submitButton">
+        Υποβολή ερώτησης
     </button>
+
 </form>
-<!--
-<p class="note">
-Η αναγραφή του ονόματος και του επαγγέλματος
-είναι προαιρετική.
-</p>
- -->
+
+<p id="message" aria-live="polite"></p>
+
 </div>
+
+<script type="module">
+
+import { createClient }
+from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL =
+    'https://szfkeerslkzvzybbauyd.supabase.co';
+
+const SUPABASE_KEY =
+    'sb_publishable_Bf7EEWnTnsVJ8O-prTgxsA_JrRG-4ob';
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById('questionForm');
+const button = document.getElementById('submitButton');
+const message = document.getElementById('message');
+
+form.addEventListener('submit', async function(event) {
+
+    event.preventDefault();
+
+    const question = document.getElementById('question')
+        .value.trim();
+
+    const name = document.getElementById('name')
+        .value.trim();
+
+    const job = document.getElementById('job')
+        .value.trim();
+
+    if (!question) {
+        message.textContent = 'Παρακαλώ γράψτε την ερώτησή σας.';
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Αποστολή...';
+    message.textContent = '';
+
+    try {
+
+        const { error } = await supabase
+            .from('questions')
+            .insert([{
+                question: question,
+                name: name || null,
+                job: job || null
+            }]);
+
+        if (error) {
+            throw error;
+        }
+
+        form.reset();
+
+        message.textContent =
+            'Η ερώτησή σας καταχωρίστηκε με επιτυχία!';
+
+        message.style.color = 'green';
+
+    } catch (error) {
+
+        console.error('Supabase error:', error);
+
+        message.textContent =
+            'Η υποβολή δεν ολοκληρώθηκε. Παρακαλώ δοκιμάστε ξανά.';
+
+        message.style.color = 'red';
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Υποβολή ερώτησης';
+
+    }
+
+});
+
+</script>
 
 </body>
 </html>
+
