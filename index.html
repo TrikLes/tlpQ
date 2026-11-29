@@ -149,6 +149,17 @@ const form = document.getElementById('questionForm');
 const button = document.getElementById('submitButton');
 const message = document.getElementById('message');
 
+let messageTimer;
+
+function clearMessage() {
+    clearTimeout(messageTimer);
+    message.textContent = '';
+}
+
+document.getElementById('question').addEventListener('input', clearMessage);
+document.getElementById('name').addEventListener('input', clearMessage);
+document.getElementById('job').addEventListener('input', clearMessage);    
+    
 form.addEventListener('submit', async function(event) {
 
     event.preventDefault();
@@ -187,10 +198,16 @@ form.addEventListener('submit', async function(event) {
 
         form.reset();
 
-        message.textContent =
-            'Η ερώτησή σας καταχωρίστηκε με επιτυχία!';
+message.textContent =
+    'Η ερώτησή σας καταχωρίστηκε με επιτυχία!';
 
-        message.style.color = 'green';
+message.style.color = 'green';
+
+clearTimeout(messageTimer);
+
+messageTimer = setTimeout(() => {
+    message.textContent = '';
+}, 10000);
 
     } catch (error) {
 
