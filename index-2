@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Τρικαλινή Λέσχη Προβληματισμού</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f4f7;
+    color: #333;
+    margin: 0;
+    padding: 20px 12px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 25px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    width: 100px;
+    max-width: 55%;
+    height: auto;
+}
+
+h1 {
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: bold;
+    color: #345b78;
+}
+
+p {
+    font-size: 17px;
+    line-height: 1.5;
+}
+input, textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    font-size: 18px;
+    border: 1px solid #bbb;
+    border-radius: 7px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    background: #345b78;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+#message {
+    font-size: 16px;
+    text-align: center;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <img src="logo.png" class="logo"
+         alt="Λογότυπο Λέσχης">
+
+    <h1>Τρικαλινή Λέσχη Προβληματισμού</h1>
+    <h2>Υποβολή ερώτησης</h2>
+</header>
+
+<form id="questionForm">
+
+    <textarea id="question"
+        placeholder="Γράψτε εδώ την ερώτησή σας..."
+        required></textarea>
+
+    <br><br>
+
+    <input type="text" id="name"
+        placeholder="Ονοματεπώνυμο (προαιρετικό)">
+
+    <br><br>
+
+    <input type="text" id="job"
+        placeholder="Επάγγελμα (προαιρετικό)">
+
+    <button type="submit" id="submitButton">
+        Υποβολή ερώτησης
+    </button>
+
+</form>
+
+<p id="message" aria-live="polite"></p>
+
+</div>
+
+<script type="module">
+
+import { createClient }
+from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL =
+    'https://szfkeerslkzvzybbauyd.supabase.co';
+
+const SUPABASE_KEY =
+    'sb_publishable_Bf7EEWnTnsVJ8O-prTgxsA_JrRG-4ob';
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById('questionForm');
+const button = document.getElementById('submitButton');
+const message = document.getElementById('message');
+
+let messageTimer;
+
+function clearMessage() {
+    clearTimeout(messageTimer);
+    message.textContent = '';
+}
+
+document.getElementById('question').addEventListener('input', clearMessage);
+document.getElementById('name').addEventListener('input', clearMessage);
+document.getElementById('job').addEventListener('input', clearMessage);    
+    
+form.addEventListener('submit', async function(event) {
+
+    event.preventDefault();
+
+    const question = document.getElementById('question')
+        .value.trim();
+
+    const name = document.getElementById('name')
+        .value.trim();
+
+    const job = document.getElementById('job')
+        .value.trim();
+
+    if (!question) {
+        message.textContent = 'Παρακαλώ γράψτε την ερώτησή σας.';
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Αποστολή...';
+    message.textContent = '';
+
+    try {
+
+        const { error } = await supabase
+            .from('questions')
+            .insert([{
+                question: question,
+                name: name || null,
+                job: job || null
+            }]);
+
+        if (error) {
+            throw error;
+        }
+
+        form.reset();
+
+message.textContent =
+    'Η ερώτησή σας καταχωρίστηκε με επιτυχία!';
+
+message.style.color = 'green';
+
+clearTimeout(messageTimer);
+
+messageTimer = setTimeout(() => {
+    message.textContent = '';
+}, 10000);
+
+    } catch (error) {
+
+        console.error('Supabase error:', error);
+
+        message.textContent =
+            'Η υποβολή δεν ολοκληρώθηκε. Παρακαλώ δοκιμάστε ξανά.';
+
+        message.style.color = 'red';
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Υποβολή ερώτησης';
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
